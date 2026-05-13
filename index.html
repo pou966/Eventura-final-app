@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eventura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=19" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <a class="brand" href="#discover" aria-label="Eventura home">
+          <span class="brand-mark">EV</span>
+          <span>
+            <strong>Eventura</strong>
+          <small>Organizer tools build v20</small>
+          </span>
+        </a>
+
+        <nav class="nav">
+          <a class="nav-link active" href="#discover" data-view-link="discover">Discover</a>
+          <a class="nav-link" href="#ticket" data-view-link="ticket">My Ticket</a>
+          <a class="nav-link" href="#rewards" data-view-link="rewards">Rewards</a>
+          <a class="nav-link" href="#host" data-view-link="host">Host Mode</a>
+        </nav>
+
+        <section class="profile-card" aria-label="Account">
+          <span class="eyebrow">Signed in as</span>
+          <strong id="profileNameLabel">Loading...</strong>
+          <select class="field account-select" id="accountSelect" aria-label="Switch account"></select>
+          <button class="text-button" id="editProfileBtn" type="button">Sign up / edit account</button>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Prototype</span>
+            <h1>Find the party, prepay, show the code.</h1>
+          </div>
+          <button class="primary-action" id="openCreateEventBtn" type="button">Create Event</button>
+        </header>
+
+        <section class="view active" id="discover" aria-labelledby="discoverTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="discoverTitle">Nearby Parties</h2>
+              <p>Public events appear here. Private events only show when you are invited.</p>
+            </div>
+            <div class="filters" role="group" aria-label="Event filters">
+              <button class="chip active" data-filter="all" type="button">All</button>
+              <button class="chip" data-filter="public" type="button">Public</button>
+              <button class="chip" data-filter="private" type="button">Invited</button>
+            </div>
+          </div>
+
+          <div class="event-grid" id="eventGrid"></div>
+        </section>
+
+        <section class="view" id="ticket" aria-labelledby="ticketTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="ticketTitle">My Ticket</h2>
+              <p>Your latest prototype ticket. It is tied to your account name and cannot be transferred.</p>
+            </div>
+          </div>
+          <div id="ticketPanel" class="ticket-empty"></div>
+        </section>
+
+        <section class="view" id="rewards" aria-labelledby="rewardsTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="rewardsTitle">Rewards</h2>
+              <p>Every 6 parties gives you C$100 off the next ticket.</p>
+            </div>
+          </div>
+          <div class="rewards-layout">
+            <div class="reward-card">
+              <span class="eyebrow">Progress</span>
+              <strong id="rewardCount">0 / 6 parties</strong>
+              <div class="reward-track" id="rewardTrack"></div>
+              <p id="rewardMessage">Buy tickets to start earning your discount.</p>
+            </div>
+            <div class="policy-card">
+              <h3>House Rules</h3>
+              <p>Tickets are non-transferable. Door staff checks the ticket name against the guest.</p>
+              <p>No refunds unless the host authorizes it.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="host" aria-labelledby="hostTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="hostTitle">Host Mode</h2>
+              <p>Create parties, choose public or private, and check guests at the door.</p>
+            </div>
+            <button class="secondary-action" id="hostCreateEventBtn" type="button">New Event</button>
+          </div>
+          <div class="host-tabs" id="hostTabs" aria-label="Host tools">
+            <button class="host-tab active" data-host-tab="overview" type="button">Overview</button>
+            <button class="host-tab" data-host-tab="guests" type="button">Guests</button>
+            <button class="host-tab" data-host-tab="invites" type="button">Invites</button>
+            <button class="host-tab" data-host-tab="ops" type="button">Ops</button>
+            <button class="host-tab" data-host-tab="events" type="button">Events</button>
+          </div>
+          <div class="host-layout">
+            <div class="host-panel">
+              <section class="host-section active" data-host-section="overview">
+                <div class="host-wallet">
+                <div>
+                  <span class="eyebrow">Host earnings</span>
+                  <strong id="hostEarnings">C$0</strong>
+                  <p id="hostEarningsMeta">No ticket sales yet.</p>
+                </div>
+                <button class="primary-action" id="cashoutBtn" type="button">Cash out</button>
+                </div>
+                <div id="hostDashboard" class="dashboard-grid"></div>
+              </section>
+              <section class="host-section" data-host-section="guests">
+                <div class="host-tools">
+                <div>
+                  <span class="eyebrow">Door staff</span>
+                  <h3>Scanner Roles</h3>
+                  <p>Add trusted accounts that can scan tickets without editing event details.</p>
+                  <form id="staffForm" class="inline-form">
+                    <select id="staffUserSelect" class="field"></select>
+                    <button class="primary-action" type="submit">Add Staff</button>
+                  </form>
+                  <div id="staffList" class="guest-list"></div>
+                </div>
+                <div>
+                  <span class="eyebrow">Guest search</span>
+                  <h3>Find Tickets</h3>
+                  <p>Filter every hosted guest by name, code, or current status.</p>
+                  <div class="invite-grid">
+                    <input id="hostTicketSearch" class="field" placeholder="Search guest, code, email" />
+                    <select id="hostStatusFilter" class="field">
+                      <option value="all">All statuses</option>
+                      <option value="paid">Paid</option>
+                      <option value="checked in">Checked in</option>
+                      <option value="temporarily left">Temporarily left</option>
+                      <option value="checked out">Checked out</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="wide">
+                  <span class="eyebrow">Production setup</span>
+                  <h3>Real Auth + Database</h3>
+                  <p id="providerStatus">Email sign-in is server-backed for this prototype. For production, connect verified magic links or Google OAuth plus a cloud database.</p>
+                  <div class="tag-row">
+                    <span class="tag">Email identity: active</span>
+                    <span class="tag">Database: server JSON</span>
+                    <span class="tag">Realtime: auto polling</span>
+                  </div>
+                </div>
+                </div>
+              </section>
+              <section class="host-section invite-manager" data-host-section="invites">
+                <div class="invite-manager-head">
+                  <div>
+                    <span class="eyebrow">Invite lists</span>
+                    <h3>Saved Guest Groups</h3>
+                    <p>Create a list once, then attach it when creating private parties.</p>
+                  </div>
+                </div>
+                <form id="inviteListForm" class="inline-form">
+                  <input id="inviteListNameInput" class="field" placeholder="List name, like VIP Fridays" required />
+                  <button class="primary-action" type="submit">Create List</button>
+                </form>
+                <div class="invite-grid">
+                  <label class="label">Active list
+                    <select id="inviteListSelect" class="field"></select>
+                  </label>
+                  <label class="label">Search people
+                    <input id="userSearchInput" class="field" placeholder="Search name, username, or Google email" />
+                  </label>
+                </div>
+                <div id="userSearchResults" class="search-results"></div>
+                <div id="inviteListMembers" class="guest-list invite-members"></div>
+              </section>
+              <section class="host-section" data-host-section="ops">
+                <div class="host-tools">
+                  <div>
+                    <span class="eyebrow">Readiness</span>
+                    <h3>Event Checklist</h3>
+                    <div id="hostChecklist" class="guest-list"></div>
+                  </div>
+                  <div>
+                    <span class="eyebrow">Guest updates</span>
+                    <h3>Announcements</h3>
+                    <form id="announcementForm" class="stack-form">
+                      <select id="announcementEventSelect" class="field"></select>
+                      <textarea id="announcementText" class="field" rows="3" placeholder="Example: Doors open at 10:30. Bring ID." required></textarea>
+                      <button class="primary-action" type="submit">Send Update</button>
+                    </form>
+                    <div id="announcementList" class="guest-list"></div>
+                  </div>
+                  <div class="wide">
+                    <span class="eyebrow">Reports</span>
+                    <h3>Export Guests</h3>
+                    <p>Download a CSV for a party so door staff can work even if Wi-Fi gets weak.</p>
+                    <form id="exportGuestForm" class="inline-form">
+                      <select id="exportEventSelect" class="field"></select>
+                      <button class="secondary-action" id="exportGuestsBtn" type="submit">Download CSV</button>
+                    </form>
+                    <div id="hostOpsCards" class="dashboard-grid compact"></div>
+                  </div>
+                </div>
+              </section>
+              <section class="host-section" data-host-section="events">
+                <h3>Hosted Events</h3>
+                <div id="hostEventList" class="host-list"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="eventDialog" class="modal">
+      <form method="dialog" class="modal-shell">
+        <button class="modal-close" aria-label="Close">x</button>
+        <div id="eventDetail"></div>
+      </form>
+    </dialog>
+
+    <dialog id="profileDialog" class="modal">
+      <form id="profileForm" class="modal-shell">
+        <button class="modal-close" type="button" data-close="profile" aria-label="Close">x</button>
+        <h2>Sign In</h2>
+        <p>Use your email and password to load your saved tickets, invites, and status updates.</p>
+        <label class="label" for="profileNameInput">Full name</label>
+        <input id="profileNameInput" class="field" required minlength="2" placeholder="Example: Elena Ramirez" />
+        <label class="label" for="profilePhoneInput">Email</label>
+        <input id="profilePhoneInput" class="field" required type="email" placeholder="example@gmail.com" />
+        <label class="label" for="profileUsernameInput">Username</label>
+        <input id="profileUsernameInput" class="field" required minlength="3" placeholder="example: elena.vip" />
+        <label class="label" for="profilePasswordInput">Password</label>
+        <input id="profilePasswordInput" class="field" required minlength="6" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" />
+        <button class="primary-action full google-action" type="submit">Sign In / Create Account</button>
+      </form>
+    </dialog>
+
+    <dialog id="createEventDialog" class="modal">
+      <form id="createEventForm" class="modal-shell">
+        <button class="modal-close" type="button" data-close="create" aria-label="Close">x</button>
+        <h2>Create Event</h2>
+        <div class="form-grid">
+          <label class="label">Party name <input class="field" name="name" required placeholder="Midnight Rooftop" /></label>
+          <label class="label">DJ <input class="field" name="dj" required placeholder="DJ Luna" /></label>
+          <label class="label">Price <input class="field" name="price" required value="500" inputmode="numeric" /></label>
+          <label class="label">Capacity <input class="field" name="capacity" required value="150" inputmode="numeric" /></label>
+          <label class="label">Visibility
+            <select class="field" name="visibility">
+              <option value="public">Public nearby</option>
+              <option value="private">Private invite only</option>
+            </select>
+          </label>
+          <label class="label wide">Invite list
+            <select class="field" name="inviteListId" id="eventInviteListSelect">
+              <option value="">No saved invite list</option>
+            </select>
+          </label>
+          <label class="label">Date and time <input class="field" name="time" required type="datetime-local" /></label>
+          <label class="label">Location <input class="field" name="location" required placeholder="Secret Lounge, Managua" /></label>
+          <label class="label wide">Flyer image URL <input class="field" name="image" placeholder="Paste flyer/image URL or upload below" /></label>
+          <label class="label wide">Upload flyer image <input class="field" id="eventImageFileInput" type="file" accept="image/*" /></label>
+          <label class="label wide">Drinks <input class="field" name="drinks" required placeholder="Flor de Cana, mojitos, tonic bar" /></label>
+          <label class="label wide">Theme <textarea class="field textarea" name="description" required placeholder="Describe the vibe, dress code, and what people should expect."></textarea></label>
+        </div>
+        <button class="primary-action full" type="submit">Publish Prototype Event</button>
+      </form>
+    </dialog>
+
+    <dialog id="scanDialog" class="modal">
+      <form method="dialog" class="modal-shell">
+        <button class="modal-close" type="button" id="closeScanBtn" aria-label="Close">x</button>
+        <span class="eyebrow">Party scanner</span>
+        <h2 id="scanPartyTitle">Door Check</h2>
+        <p id="scanPartyMeta">Only tickets for this party will validate here.</p>
+        <label class="label">Scanner mode
+          <select id="scanModeSelect" class="field">
+            <option value="auto">Auto: entry / exit / re-entry</option>
+            <option value="entry">Entry only</option>
+            <option value="exit">Exit only</option>
+            <option value="reentry">Re-entry only</option>
+          </select>
+        </label>
+        <div class="scanner">
+          <video id="scanVideo" class="scan-video" playsinline muted hidden></video>
+          <canvas id="scanCanvas" hidden></canvas>
+        </div>
+        <div class="scan-actions">
+          <button class="secondary-action" id="startCameraBtn" type="button">Start Camera</button>
+          <button class="secondary-action" id="stopCameraBtn" type="button" disabled>Stop</button>
+        </div>
+        <label class="file-scan">
+          Scan QR photo
+          <input id="scanPhotoInput" type="file" accept="image/*" capture="environment" />
+        </label>
+        <input id="scanInput" class="field" placeholder="Paste or type ticket code" />
+        <button class="primary-action full" id="scanBtn" type="button">Check Code</button>
+        <div id="scanResult" class="scan-result">Waiting for a ticket code.</div>
+      </form>
+    </dialog>
+
+    <dialog id="largeTicketDialog" class="modal large-ticket-modal">
+      <form method="dialog" class="modal-shell">
+        <button class="modal-close" aria-label="Close">x</button>
+        <div id="largeTicketContent"></div>
+      </form>
+    </dialog>
+
+    <dialog id="exitPromptDialog" class="modal exit-prompt-modal">
+      <form method="dialog" class="modal-shell">
+        <span class="eyebrow">Door exit check</span>
+        <h2>Will you come back?</h2>
+        <p>The door scanned your ticket for <strong id="exitPromptParty">this party</strong>.</p>
+        <code class="ticket-code" id="exitPromptTicketCode"></code>
+        <div class="exit-actions">
+          <button class="primary-action" id="exitYesBtn" type="button">Yes, I will come back</button>
+          <button class="secondary-action" id="exitNoBtn" type="button">No, check me out</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" hidden></div>
+    <div class="app-error" id="appError" hidden>
+      The app had trouble loading. Refresh the page, or use the manual ticket code at the door.
+    </div>
+    <script src="jsQR.min.js?v=20"></script>
+    <script src="qrcode.min.js?v=20"></script>
+    <script src="app.js?v=20"></script>
+  </body>
+</html>

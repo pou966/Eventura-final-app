@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: eventura
+    env: node
+    buildCommand: yarn install --frozen-lockfile || npm install
+    startCommand: yarn start
+    plan: free
+    autoDeploy: true
